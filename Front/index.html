@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VERIF DISPO FOURNITURE</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #ffffff;
+      color: #1f2937;
+    }
+
+    .carte {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      margin: 20px;
+      padding: 35px 30px;
+      border-radius: 16px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 {
+      margin: 0 0 25px;
+      text-align: center;
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+      color: #1e3c72;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2a5298;
+    }
+
+    input[readonly] {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 25px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2a5298;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover { background: #1e3c72; }
+    button:active { transform: scale(0.98); }
+
+    #message {
+      margin: 18px 0 0;
+      text-align: center;
+      color: #dc2626;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="carte">
+    <h1>VERIF DISPO FOURNITURE</h1>
+
+    <form id="form-dispo">
+      <label for="nom_fourniture">Nom_fourniture</label>
+      <input type="text" id="nom_fourniture" name="nom_fourniture" required>
+
+      <label for="stock_disponibilite">Stock_de_disponibilité</label>
+      <input type="text" id="stock_disponibilite" name="stock_disponibilite" readonly>
+
+      <button type="submit">Envoyer</button>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:8000";
+
+    document.getElementById("form-dispo").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nom = document.getElementById("nom_fourniture").value;
+      const message = document.getElementById("message");
+
+      try {
+        const reponse = await fetch(`${API_URL}/verif-dispo`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nom_fourniture: nom })
+        });
+        const data = await reponse.json();
+        if (reponse.ok) {
+          document.getElementById("stock_disponibilite").value = data.stock;
+          message.textContent = "";
+        } else {
+          document.getElementById("stock_disponibilite").value = "";
+          message.textContent = data.detail || "Erreur";
+        }
+      } catch (err) {
+        message.textContent = "Impossible de joindre le backend.";
+      }
+    });
+  </script>
+</body>
+</html>
